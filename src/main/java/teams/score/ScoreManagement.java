@@ -33,10 +33,14 @@ public class ScoreManagement implements Listener {
 					Main.plugin.getLogger().severe("The autopurge value " + str
 							+ " is not of the correct format, it should be of the format 'dateofMonth:hour', if your format looks like this, make sure you have surrounded the message in single quotes (ie - '1:6')");
 				} else {
-					Date temp = new Date(Integer.parseInt(split[0]), Integer.parseInt(split[1]));
-					purges.add(temp);
-					if (nextPurge == -1 && temp.isAfterNow()) {
-						nextPurge = purges.indexOf(temp);
+					try {
+						Date temp = new Date(Integer.parseInt(split[0].trim()), Integer.parseInt(split[1].trim()));
+						purges.add(temp);
+						if (nextPurge == -1 && temp.isAfterNow()) {
+							nextPurge = purges.indexOf(temp);
+						}
+					} catch (NumberFormatException e) {
+						Main.plugin.getLogger().severe("The autopurge value " + str + " must contain numbers, ie - '1:6'");
 					}
 				}
 

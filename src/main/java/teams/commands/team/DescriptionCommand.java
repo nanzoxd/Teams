@@ -13,6 +13,8 @@ import java.util.List;
 
 public class DescriptionCommand extends TeamSubCommand {
 
+	private static final int MAX_DESCRIPTION_LENGTH = 256;
+
 	public DescriptionCommand() {
 		checkRank = false;
 	}
@@ -22,7 +24,6 @@ public class DescriptionCommand extends TeamSubCommand {
 
 		if (args.length == 0) {
 			if (team.getDescription() != null && !team.getDescription().isEmpty()) {
-				System.out.println("Description : " + team.getDescription());
 				return new CommandResponse(true,
 						new ReferencedFormatSafeMessage("description.view", team.getDescription()));
 			} else {
@@ -42,12 +43,12 @@ public class DescriptionCommand extends TeamSubCommand {
 			return new CommandResponse("description.noPerm");
 		}
 
-		StringBuilder newDescrip = new StringBuilder();
-		for (String temp : args) {
-			newDescrip.append(temp).append(" ");
+		String newDescrip = String.join(" ", args).trim();
+		if (newDescrip.length() > MAX_DESCRIPTION_LENGTH) {
+			newDescrip = newDescrip.substring(0, MAX_DESCRIPTION_LENGTH);
 		}
 
-		team.setDescription(newDescrip.toString());
+		team.setDescription(newDescrip);
 
 		return new CommandResponse(true, "description.success");
 	}

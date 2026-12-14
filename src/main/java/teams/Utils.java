@@ -29,10 +29,10 @@ public class Utils {
 	 * @return The offlinePlayer object
 	 */
 	public static @Nullable OfflinePlayer getOfflinePlayer(String name) {
-		@SuppressWarnings("deprecation")
-		OfflinePlayer player = Bukkit.getOfflinePlayer(name);
+		// getOfflinePlayerIfCached never contacts Mojang; Bukkit.getOfflinePlayer(name) can block the main thread
+		OfflinePlayer player = Bukkit.getOfflinePlayerIfCached(name);
 
-		if (!player.hasPlayedBefore()) {
+		if (player == null || !player.hasPlayedBefore()) {
 			for (Team team : Team.getTeamManager().getLoadedTeamListClone().values()) {
 				for (OfflinePlayer offlinePlayer : team.getMembers().getOfflinePlayers()) {
 					String offlinePlayerName = offlinePlayer.getName();

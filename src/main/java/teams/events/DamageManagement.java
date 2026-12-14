@@ -13,7 +13,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.Collection;
-import java.util.Objects;
 
 /**
  * This class is used to ensure that members of the same team cannot hit each other
@@ -46,51 +45,35 @@ public class DamageManagement implements Listener {
 		if (temp == null) {
 			return;
 		}
-		try {
-			if (e.getDamager() instanceof Player) {
-				if (!Objects.requireNonNull(Team.getTeam((Player) e.getDamager())).canDamage(temp,
-						(Player) e.getDamager())) {
-					// they are on the same team
-					e.setCancelled(true);
-				}
-			} else if (e.getDamager() instanceof Projectile
-					&& !(e.getDamager() instanceof ThrownPotion)) {
-				Projectile arrow = (Projectile) e.getDamager();
-				ProjectileSource source = arrow.getShooter();
-				if (source instanceof Player
-						&& !Objects.requireNonNull(Team.getTeam((Player) source))
-						.canDamage(temp, (Player) source)) {
-					// they are on the same team
-					if (disableSelf && source == e.getEntity()) {
-						return;
-					}
-					e.setCancelled(true);
-				}
-			} else if (e.getDamager() instanceof ThrownPotion && disablePotions) {
-				ThrownPotion arrow = (ThrownPotion) e.getDamager();
-				ProjectileSource source = arrow.getShooter();
-				if (source instanceof Player
-						&& !Objects.requireNonNull(Team.getTeam((Player) source))
-						.canDamage(temp, (Player) source)) {
-					// they are on the same team
-					e.setCancelled(true);
-				}
-			} else if (e.getDamager() instanceof TNTPrimed) {
-				TNTPrimed explosive = (TNTPrimed) e.getDamager();
-				Entity source = explosive.getSource();
-				if (source instanceof Player
-						&& !Objects.requireNonNull(Team.getTeam((Player) source))
-						.canDamage(temp, (Player) source)) {
-					// they are on the same team
-					if (disableSelf && source == e.getEntity()) {
-						return;
-					}
+		Entity damager = e.getDamager();
+		if (damager instanceof Player player) {
+			if (isBlocked(player, temp)) {
+				// they are on the same team
+				e.setCancelled(true);
+			}
+		} else if (damager instanceof ThrownPotion potion) {
+			if (disablePotions && potion.getShooter() instanceof Player source && isBlocked(source, temp)) {
+				e.setCancelled(true);
+			}
+		} else if (damager instanceof Projectile projectile) {
+			if (projectile.getShooter() instanceof Player source && isBlocked(source, temp)) {
+				if (!(disableSelf && source == e.getEntity())) {
 					e.setCancelled(true);
 				}
 			}
-		} catch (NullPointerException ex) {
-			// thrown if the players team is null
+		} else if (damager instanceof TNTPrimed explosive) {
+			if (explosive.getSource() instanceof Player source && isBlocked(source, temp)) {
+				if (!(disableSelf && source == e.getEntity())) {
+					e.setCancelled(true);
+				}
+			}
 		}
+	}
+
+	/** @return true if source is on a team that may not damage the victim's team (no exceptions thrown for team-less players) */
+	private static boolean isBlocked(Player source, Team victimTeam) {
+		Team sourceTeam = Team.getTeam(source);
+		return sourceTeam != null && !sourceTeam.canDamage(victimTeam, source);
 	}
 
 	/**
@@ -129,16 +112,14 @@ public class DamageManagement implements Listener {
 		if (cancel) {
 			Collection<LivingEntity> affectedEntities = e.getAffectedEntities();
 			for (LivingEntity entity : affectedEntities) {
-				try {
-					if (entity instanceof Player
-							&& !Objects.requireNonNull(Team.getTeam((Player) entity)).canDamage(team, thrower)) {
+				if (entity instanceof Player target) {
+					Team targetTeam = Team.getTeam(target);
+					if (targetTeam != null && !targetTeam.canDamage(team, thrower)) {
 						if (disableSelf && entity == thrower) {
 							continue;
 						}
 						e.setIntensity(entity, 0);
 					}
-				} catch (NullPointerException ex) {
-					// thrown if the players team is null
 				}
 			}
 		}

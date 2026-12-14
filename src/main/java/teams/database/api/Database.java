@@ -4,6 +4,7 @@ import teams.Main;
 import teams.database.TableName;
 import org.bukkit.configuration.ConfigurationSection;
 
+import java.util.logging.Level;
 import java.sql.*;
 import java.util.List;
 
@@ -89,6 +90,22 @@ public class Database {
 		}
 		Main.plugin.getLogger().info("Connection with the database established");
 
+	}
+
+	/** How long a successful connection check stays trusted before pinging the database again. */
+	private static final long VALIDATION_INTERVAL_NANOS = 5_000_000_000L;
+	private volatile long lastValidated;
+
+	/** Pings the database at most every few seconds instead of before every single statement. */
+	private void ensureConnection() throws SQLException {
+		long now = System.nanoTime();
+		if (lastValidated != 0 && now - lastValidated < VALIDATION_INTERVAL_NANOS) {
+			return;
+		}
+		if (!connection.isValid(2)) {
+			resetConnection();
+		}
+		lastValidated = System.nanoTime();
 	}
 
 	/*
@@ -191,9 +208,7 @@ public class Database {
 	 */
 	public void executeStatement(String statement, Object... placeholders) {
 		try {
-			if (!connection.isValid(2)) {
-				resetConnection();
-			}
+			ensureConnection();
 		} catch (SQLException e) {
 			// this error is never thrown as the timeout is > 0
 		}
@@ -202,9 +217,12 @@ public class Database {
 			for (int i = 0; i < placeholders.length; i++) {
 				ps.setObject(i + 1, placeholders[i]);
 			}
-			Main.plugin.getLogger().fine("EXECUTING " + ps);
+			if (Main.plugin.getLogger().isLoggable(Level.FINE)) {
+				Main.plugin.getLogger().fine("EXECUTING " + ps);
+			}
 			ps.executeUpdate();
 		} catch (SQLException e) {
+			lastValidated = 0;
 			Main.plugin.getLogger().severe("Something went wrong while executing SQL");
 			Main.plugin.getLogger().severe("SQL: " + statement);
 			e.printStackTrace();
@@ -220,9 +238,7 @@ public class Database {
 	public PreparedStatement executeQuery(String query, Object... placeholders) {
 
 		try {
-			if (!connection.isValid(2)) {
-				resetConnection();
-			}
+			ensureConnection();
 			PreparedStatement ps = connection.prepareStatement(query, ResultSet.TYPE_SCROLL_SENSITIVE,
 					ResultSet.CONCUR_UPDATABLE);
 			for (int i = 0; i < placeholders.length; i++) {
@@ -230,6 +246,7 @@ public class Database {
 			}
 			return ps;
 		} catch (SQLException e) {
+			lastValidated = 0;
 			Main.plugin.getLogger().severe("Something went wrong while executing SQL");
 			Main.plugin.getLogger().severe("SQL: " + query);
 			e.printStackTrace();

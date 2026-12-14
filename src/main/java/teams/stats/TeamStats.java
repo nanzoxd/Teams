@@ -2,8 +2,10 @@ package teams.stats;
 
 import teams.Team;
 import teams.TeamPlayer;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -105,6 +107,28 @@ public final class TeamStats {
 		if (team != null) {
 			team.setAndSaveMeta(PLAYTIME, String.valueOf(getLong(team, PLAYTIME) + seconds));
 		}
+	}
+
+	/**
+	 * Periodic save: adds each online player's time to their team and writes every team once,
+	 * instead of once per player (fewer storage writes on the main thread).
+	 */
+	public static void saveAllSessions() {
+		long now = System.currentTimeMillis();
+		Map<Team, Long> added = new HashMap<>();
+		for (Player player : Bukkit.getOnlinePlayers()) {
+			Long start = sessionStart.get(player.getUniqueId());
+			if (start == null) {
+				continue;
+			}
+			sessionStart.put(player.getUniqueId(), now);
+			long seconds = (now - start) / 1000;
+			Team team = seconds > 0 ? Team.getTeam(player) : null;
+			if (team != null) {
+				added.merge(team, seconds, Long::sum);
+			}
+		}
+		added.forEach((team, seconds) -> team.setAndSaveMeta(PLAYTIME, String.valueOf(getLong(team, PLAYTIME) + seconds)));
 	}
 
 	/**

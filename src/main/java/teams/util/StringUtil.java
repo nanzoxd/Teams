@@ -66,17 +66,43 @@ public class StringUtil {
 			return text;
 		}
 
-		StringBuilder formatted = new StringBuilder(text);
-		for (int i = 0; i < replacements.length; i++) {
-			String placeholder = "{" + i + "}";
-			String replacement = replacements[i] != null ? replacements[i].toString() : "";
-
-			int index;
-			while ((index = formatted.indexOf(placeholder)) != -1) {
-				formatted.replace(index, index + placeholder.length(), replacement);
+		// Single pass: replacement values are never re-scanned, so a value that itself contains
+		// "{0}" (e.g. a team description) can neither loop forever nor inject other placeholders.
+		int length = text.length();
+		StringBuilder formatted = new StringBuilder(length + 16);
+		int i = 0;
+		while (i < length) {
+			char c = text.charAt(i);
+			if (c == '{') {
+				int close = text.indexOf('}', i + 1);
+				if (close > i + 1 && close - i <= 10) {
+					int index = parseIndex(text, i + 1, close);
+					if (index >= 0 && index < replacements.length) {
+						Object value = replacements[index];
+						if (value != null) {
+							formatted.append(value);
+						}
+						i = close + 1;
+						continue;
+					}
+				}
 			}
+			formatted.append(c);
+			i++;
 		}
 		return formatted.toString();
+	}
+
+	private static int parseIndex(String text, int from, int to) {
+		int result = 0;
+		for (int j = from; j < to; j++) {
+			char d = text.charAt(j);
+			if (d < '0' || d > '9') {
+				return -1;
+			}
+			result = result * 10 + (d - '0');
+		}
+		return result;
 	}
 
 }

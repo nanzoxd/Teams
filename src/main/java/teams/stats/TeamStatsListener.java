@@ -20,9 +20,7 @@ public class TeamStatsListener implements Listener {
 		}
 		// save every 5 minutes, so playtime is not lost if the server crashes
 		Bukkit.getScheduler().runTaskTimer(Main.plugin, () -> {
-			for (Player player : Bukkit.getOnlinePlayers()) {
-				TeamStats.saveSession(player, false);
-			}
+			TeamStats.saveAllSessions();
 		}, 20L * 60 * 5, 20L * 60 * 5);
 	}
 
