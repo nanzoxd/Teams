@@ -217,7 +217,7 @@ public class Main extends JavaPlugin {
 				new VersionTeama("version"), new VersionTeama("debug"), new HomeTeama(), new NameTeama(),
 				new OpenTeama(), new InviteTeama(), new CreateTeama(), new JoinTeama(),
 				new LeaveTeama(), new PromoteTeama(), new DemoteTeama(), new WarpTeama(), new SetwarpTeama(),
-				new DelwarpTeama(), new PurgeTeama(), new DisbandTeama(), new ColorTeama(), new TagColorTeama(), new EchestTeama(),
+				new DelwarpTeama(), new PurgeTeama(), new DisbandTeama(), new ColorTeama(), new EchestTeama(),
 				new SetrankTeama(teamaCommand), new TagTeama(), new TeleportTeama(teamaCommand), new AllyTeama(),
 				new NeutralTeama(), new ImportmessagesTeama());
 
