@@ -23,6 +23,7 @@ public class LevelManager {
 		levels.put(1, new TeamLevel(1,
 				config.getInt("teams.maxMembers", 10),
 				config.getInt("teams.maxWarps", 2),
+				config.getInt("teams.maxHomes", 1),
 				config.getInt("teams.maxAdmins", 5),
 				config.getInt("teams.maxOwners", 2),
 				"0", new ArrayList<>(), new ArrayList<>(),
@@ -38,6 +39,7 @@ public class LevelManager {
 
 				int teamLimit = section.getInt(key + ".maxMembers", section.getInt(key + ".teamLimit", 10));
 				int maxWarps = section.getInt(key + ".maxWarps", 0);
+				int maxHomes = section.getInt(key + ".maxHomes", config.getInt("teams.maxHomes", 1));
 				int maxAdmins = section.getInt(key + ".maxAdmins", -1);
 				int maxOwners = section.getInt(key + ".maxOwners", 1);
 
@@ -51,6 +53,7 @@ public class LevelManager {
 						levelNum,
 						teamLimit,
 						maxWarps,
+						maxHomes,
 						maxAdmins,
 						maxOwners,
 						price,

@@ -25,7 +25,9 @@ import teams.customEvents.post.PostTeamsReloadEvent;
 import teams.dialog.TeamConfigCommand;
 import teams.events.*;
 import teams.display.BelowNameDisplay;
+import teams.display.TabListDisplay;
 import teams.integrations.CelestCombatHook;
+import teams.integrations.PlaceholderHook;
 import teams.events.MCTeamManagement.BelowNameType;
 import teams.gui.GuiManager;
 import teams.message.BukkitAudiences;
@@ -52,6 +54,7 @@ public class Main extends JavaPlugin {
 
 	public MCTeamManagement teamManagement;
 	private BelowNameDisplay belowName;
+	private TabListDisplay tabList;
 	public ChatManagement chatManagement;
 
 	@Getter private PermissionParentCommand teamCommand;
@@ -109,11 +112,16 @@ public class Main extends JavaPlugin {
 			belowName.disable();
 			belowName = null;
 		}
+		if (tabList != null) {
+			tabList.disable();
+			tabList = null;
+		}
 		if (teamManagement != null) {
 			teamManagement.removeAll(false);
 			teamManagement = null;
 		}
 
+		PlaceholderHook.unregister();
 		HandlerList.unregisterAll(this);
 		Bukkit.getServer().getMessenger().unregisterIncomingPluginChannel(this);
 
@@ -211,7 +219,7 @@ public class Main extends JavaPlugin {
 				new VersionTeama("version"), new VersionTeama("debug"), new HomeTeama(), new NameTeama(),
 				new OpenTeama(), new InviteTeama(), new CreateTeama(), new JoinTeama(),
 				new LeaveTeama(), new PromoteTeama(), new DemoteTeama(), new WarpTeama(), new SetwarpTeama(),
-				new DelwarpTeama(), new PurgeTeama(), new DisbandTeama(), new ColorTeama(), new EchestTeama(),
+				new DelwarpTeama(), new PurgeTeama(), new DisbandTeama(), new ColorTeama(), new TagColorTeama(), new EchestTeama(),
 				new SetrankTeama(teamaCommand), new TagTeama(), new TeleportTeama(teamaCommand), new AllyTeama(),
 				new NeutralTeama(), new ImportmessagesTeama());
 
@@ -245,12 +253,23 @@ public class Main extends JavaPlugin {
 			belowName.enable();
 		}
 
+		// the team tag in the tab list
+		if (tabList != null) {
+			tabList.disable();
+			tabList = null;
+		}
+		tabList = new TabListDisplay();
+		tabList.enable();
+
 		// vanilla scoreboard teams are only created when a setting needs them
 		boolean tagInName = !builtin && getConfig().getBoolean("display.tab.enabled", false);
 		BelowNameType type = tagInName
-				? BelowNameType.getType(getConfig().getString("display.tab.position", "prefix"))
+				? BelowNameType.getType(getConfig().getString("display.tab.position", "suffix"))
 				: BelowNameType.FALSE;
-		boolean needsScoreboardTeams = tagInName
+		// grouping the tab list by team is done with scoreboard teams that have no prefix
+		boolean groupTab = getConfig().getBoolean("display.tab.enabled", true)
+				&& getConfig().getBoolean("display.tab.group", true);
+		boolean needsScoreboardTeams = tagInName || groupTab
 				|| !getConfig().getBoolean("teamOptions.collide", true)
 				|| getConfig().getBoolean("teamOptions.privateDeath", false)
 				|| getConfig().getBoolean("teamOptions.privateName", false)
@@ -274,6 +293,7 @@ public class Main extends JavaPlugin {
 		pm.registerEvents(new InventoryManagement(), this);
 		pm.registerEvents(new RankupEvents(), this);
 		CelestCombatHook.register();
+		PlaceholderHook.register();
 	}
 
 	// ───────────── storage ─────────────

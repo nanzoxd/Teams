@@ -12,7 +12,6 @@ import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import teams.Main;
-import teams.PlayerRank;
 import teams.Team;
 import teams.TeamPlayer;
 import teams.gui.GuiManager;
@@ -47,20 +46,6 @@ public final class PlayerSettingsDialog {
 						PlayerSettings.setString(id, "chatMode", MODES.get((MODES.indexOf(mode) + 1) % MODES.size()));
 						open(p);
 					}));
-
-			TeamPlayer self = team == null ? null : team.getTeamPlayer(player);
-			if (self != null && self.getRank() == PlayerRank.OWNER) {
-				boolean crown = PlayerSettings.get(id, "crown", true);
-				buttons.add(Ui.button(Ui.mark(crown, "Owner crown"),
-						Ui.label() + "Show your crown next to your team tag  -  click to turn " + (crown ? "off" : "on"), Ui.BUTTON,
-						(p, v) -> {
-							PlayerSettings.set(id, "crown", !crown);
-							if (Main.plugin.teamManagement != null) {
-								Main.plugin.teamManagement.displayBelowName(p);
-							}
-							open(p);
-						}));
-			}
 
 			if (team != null) {
 				buttons.add(Ui.button(Ui.plain("Muted teammates"), Ui.label() + "Hide the team chat of a teammate for yourself",

@@ -145,6 +145,12 @@ public class YamlToSql extends Converter {
 						teamName.toString(), temp);
 			}
 
+			// extra homes
+			for (String temp : config.getStringList("homes")) {
+				database.insertRecordIfNotExists(TableName.HOMES, "teamID, homeInfo",
+						teamName.toString(), temp);
+			}
+
 			current++;
 			log("Saved team " + teamName + "(" + current + "/" + size + ")");
 			f.delete();

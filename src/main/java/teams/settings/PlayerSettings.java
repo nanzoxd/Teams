@@ -14,8 +14,8 @@ import teams.Team;
 import teams.TeamPlayer;
 
 /**
- * Settings every player changes for themselves (playersettings.yml): team notices, chat on login,
- * the owner crown and muted teammates.
+ * Settings every player changes for themselves (playersettings.yml): team notices, chat on login
+ * and muted teammates.
  */
 public final class PlayerSettings {
 

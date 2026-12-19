@@ -20,6 +20,7 @@ public class TeamLevel {
 	// --- Limits & Features ---
 	private final int teamLimit;
 	private final int maxWarps;
+	private final int maxHomes;
 	private final int maxAdmins;
 	private final int maxOwners;
 

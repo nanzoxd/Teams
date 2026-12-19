@@ -8,11 +8,23 @@ import teams.commands.presets.TeamSubCommand;
 import org.bukkit.command.CommandSender;
 
 import java.util.List;
+import org.bukkit.entity.Player;
+import teams.message.ReferencedFormatMessage;
 
 public class DelhomeCommand extends TeamSubCommand {
 
 	@Override
 	public CommandResponse onCommand(TeamPlayer player, String label, String[] args, Team team) {
+
+		String name = args.length > 0 ? args[0] : "home";
+
+		if (!name.equalsIgnoreCase("home")) {
+			if (team.getHome(name) == null) {
+				return new CommandResponse(new ReferencedFormatMessage("home.unknown", name, String.join(", ", team.getHomeNames())));
+			}
+			team.delHome(name);
+			return new CommandResponse(true, new ReferencedFormatMessage("delhome.named", name));
+		}
 
 		if (team.getTeamHome() == null) {
 			return new CommandResponse("delhome.noHome");
@@ -35,12 +47,12 @@ public class DelhomeCommand extends TeamSubCommand {
 
 	@Override
 	public String getHelp() {
-		return "Delete your team's home";
+		return "Delete your team's home, or a named home";
 	}
 
 	@Override
 	public String getArguments() {
-		return "";
+		return "[name]";
 	}
 
 	@Override
@@ -50,11 +62,17 @@ public class DelhomeCommand extends TeamSubCommand {
 
 	@Override
 	public int getMaximumArguments() {
-		return 0;
+		return 1;
 	}
 
 	@Override
 	public void onTabComplete(List<String> options, CommandSender sender, String label, String[] args) {
+		if (args.length == 1 && sender instanceof Player) {
+			Team team = Team.getTeam((Player) sender);
+			if (team != null) {
+				options.addAll(team.getHomeNames());
+			}
+		}
 	}
 
 	@Override

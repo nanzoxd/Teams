@@ -156,6 +156,26 @@ public abstract class YamlTeamStorage extends TeamStorage {
 		setValue("warps", TeamStorageType.STRING, warps);
 	}
 
+	@Override
+	public List<String> getHomes() {
+		return getConfig().getStringList("homes");
+	}
+
+	@Override
+	public void setHomes(List<String> homes) {
+		setValue("homes", TeamStorageType.STRING, homes);
+	}
+
+	@Override
+	public void addHome(Warp component) {
+		// not needed
+	}
+
+	@Override
+	public void removeHome(Warp component) {
+		// not needed
+	}
+
 	public abstract ConfigurationSection getConfig();
 
 	/**

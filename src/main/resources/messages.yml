@@ -144,6 +144,12 @@ home.noHome: '&#FFF1E0Your team has not set a home'
 home.world: '&#FFD7CAYour team home could not be found'
 sethome.success: '&#FFDC73Your team home has been set'
 sethome.noPerm: '&#FFF1E0Your are not a high enough rank to set your team home'
+sethome.max: '&#FFD7CAYour team already has the maximum number of homes ({0}), delete one with /team delhome <name> or level your team up'
+sethome.char: '&#FFD7CAHome names can only use letters and numbers'
+sethome.named: '&#FFDC73Home &#FFF1E0{0} &#FFDC73has been set &#FFD7CA({1})'
+home.choose: '&#FFF1E0Choose a home: &#FFDC73{0}'
+home.unknown: '&#FFD7CAYour team has no home called &#FFDC73{0}&#FFD7CA, homes: &#FFF1E0{1}'
+delhome.named: '&#FFDC73Home &#FFF1E0{0} &#FFDC73has been deleted'
 anchor.enabled: '&#FFF1E0Now you allow your respawning at team home'
 anchor.disabled: '&#FFF1E0Now you do not allow your respawning at team home'
 anchor.noHome: '&#FFF1E0Your team must have team home set and team anchor enabled'
@@ -220,9 +226,12 @@ rankup.success: '&#FFDC73Your team has leveled up'
 tag.banned: '&#FFD7CAThat tag is banned'
 tag.success: '&#FFDC73Your tag has successfully changed'
 tag.maxLength: '&#FFD7CAThat tag is too long'
+tag.minLength: '&#FFD7CAThat tag is too short'
+tag.colorFail: '&#FFD7CAUse a colour name, a hex like #FF8800, or reset'
 tag.noPerm: '&#FFD7CAYou do not have permission to change the team tag'
 admin.cancel: '&#FFD7CAThe command was cancelled by another plugin'
 admin.tag.success: '&#FFDC73That teams tag successfully changed'
+admin.tagcolor.success: '&#FFDC73That teams tag colour has been changed'
 admin.setrank.success: '&#FFDC73That teams rank has been set'
 admin.setrank.no: '&#FFD7CAThat rank either does not exist or is not setup correctly'
 
@@ -347,7 +356,7 @@ help.neutral: Remove allies and reject ally requests
 help.allychat: Send a message only to your allies
 help.anchor: Toggles whether you want to respawn at your team's home
 help.setanchor: Sets your team home's ability to serve as a respawn point
-helpArg.delhome: ''
+helpArg.delhome: '[name]'
 helpArg.echest: ''
 helpArg.color: <color code>
 helpArg.allychat: '[message]'
@@ -361,8 +370,8 @@ helpArg.top: ''
 helpArg.ally: <team>
 helpArg.rankup: ''
 helpArg.leave: ''
-helpArg.sethome: ''
-helpArg.create: <name> [tag]
+helpArg.sethome: '[name]'
+helpArg.create: <name> <tag>
 helpArg.rank: '[team]'
 helpArg.join: <team>
 helpArg.tag: '[tag]'
@@ -372,7 +381,7 @@ helpArg.delwarp: <name> [password]
 helpArg.neutral: <team>
 helpArg.pvp: ''
 helpArg.list: '[page]'
-helpArg.home: ''
+helpArg.home: '[name]'
 helpArg.help: ''
 helpArg.unban: <player>
 helpArg.demote: <player>

@@ -65,9 +65,9 @@ public class MCTeamManagement implements Listener {
 		Bukkit.getPluginManager().callEvent(event);
 
 		try {
-			// owners get a tag with the crown in it
+			// the owner sorts first in the tab list
 			TeamPlayer teamPlayer = team.getTeamPlayer(player);
-			boolean owner = team.hasCrown(teamPlayer) && !Team.getOwnerCrown().isEmpty();
+			boolean owner = team.isLeadOwner(teamPlayer);
 			(owner ? team.getOwnerScoreboardTeam(board) : team.getScoreboardTeam(board)).addEntry(player.getName());
 		} catch (IllegalStateException e) {
 			Main.plugin.getLogger().severe("Could not register the team name in the tab menu due to a conflict, another plugin (e.g. TAB) is managing the scoreboard teams. error:" + e.getMessage());
@@ -124,10 +124,10 @@ public class MCTeamManagement implements Listener {
 		}
 
 		org.bukkit.scoreboard.Team normal = team.getScoreboardTeamOrNull();
-		org.bukkit.scoreboard.Team crowned = team.getOwnerScoreboardTeamOrNull();
+		org.bukkit.scoreboard.Team ownerBoard = team.getOwnerScoreboardTeamOrNull();
 		boolean inNormal = normal != null && normal.hasEntry(player.getName());
-		boolean inCrowned = crowned != null && crowned.hasEntry(player.getName());
-		if (!inNormal && !inCrowned) {
+		boolean inOwnerBoard = ownerBoard != null && ownerBoard.hasEntry(player.getName());
+		if (!inNormal && !inOwnerBoard) {
 			return;
 		}
 
@@ -135,8 +135,8 @@ public class MCTeamManagement implements Listener {
 			if (inNormal) {
 				normal.removeEntry(player.getName());
 			}
-			if (inCrowned) {
-				crowned.removeEntry(player.getName());
+			if (inOwnerBoard) {
+				ownerBoard.removeEntry(player.getName());
 			}
 		} catch (Exception e) {
 			Main.plugin.getLogger().warning(
@@ -151,7 +151,7 @@ public class MCTeamManagement implements Listener {
 	}
 
 	/**
-	 * The crown is only for owners, so the tag is refreshed when a rank changes
+	 * The owner sorts first in the tab list, so the tag is refreshed when a rank changes
 	 */
 	private void refreshRank(TeamPlayer teamPlayer) {
 		Player online = teamPlayer.getPlayer().getPlayer();

@@ -25,9 +25,9 @@ import teams.gui.Theme;
 public final class ConfigDialog {
 
 	/** One setting: a slider (max > min), a switch, or a value that cycles through options. */
-	private record Field(String path, String label, float min, float max, float step, String tip, List<String> options) {
+	private record Field(String path, String label, float min, float max, float step, String tip, List<String> options, boolean text, boolean picker) {
 		boolean toggle() {
-			return max <= min && options == null;
+			return !text && !picker && max <= min && options == null;
 		}
 
 		boolean cycle() {
@@ -36,15 +36,23 @@ public final class ConfigDialog {
 	}
 
 	private static Field slider(String path, String label, int min, int max, int step) {
-		return new Field(path, label, min, max, step, null, null);
+		return new Field(path, label, min, max, step, null, null, false, false);
 	}
 
 	private static Field toggle(String path, String label, String tip) {
-		return new Field(path, label, 0, 0, 0, tip, null);
+		return new Field(path, label, 0, 0, 0, tip, null, false, false);
 	}
 
 	private static Field cycle(String path, String label, String... options) {
-		return new Field(path, label, 0, 0, 0, null, List.of(options));
+		return new Field(path, label, 0, 0, 0, null, List.of(options), false, false);
+	}
+
+	private static Field picker(String path, String label) {
+		return new Field(path, label, 0, 0, 0, null, null, false, true);
+	}
+
+	private static Field text(String path, String label) {
+		return new Field(path, label, 0, 0, 0, null, null, true, false);
 	}
 
 	private static final Map<String, List<Field>> CATEGORIES = new LinkedHashMap<>();
@@ -56,13 +64,14 @@ public final class ConfigDialog {
 				slider("teams.maxAdmins", "Admins per team (-1 = no limit)", -1, 50, 1),
 				slider("teams.maxOwners", "Owners per team", 1, 10, 1),
 				slider("teams.maxWarps", "Warps per team", 0, 20, 1),
+				slider("teams.maxHomes", "Homes per team (-1 = no limit)", -1, 20, 1),
 				slider("teams.nameMin", "Shortest team name", 1, 16, 1),
 				slider("teams.nameMax", "Longest team name", 2, 32, 1),
-				slider("teams.tagMax", "Longest tag", 2, 32, 1),
+				slider("teams.tagMin", "Shortest tag", 4, 32, 1),
+				slider("teams.tagMax", "Longest tag", 4, 32, 1),
 				slider("teams.titleMax", "Longest player title", 1, 32, 1),
 				slider("teams.inviteSeconds", "Invite lasts (seconds)", 10, 600, 10),
 				toggle("teams.singleOwner", "Single owner", "Only one owner per team"),
-				toggle("teams.enforceTag", "Tag required", "A tag is needed to make a team"),
 				toggle("teams.allowPassword", "Warp passwords", "Warp passwords")));
 		CATEGORIES.put("Command groups", List.of(
 				toggle("features.allies", "Allies", "Allies: ally, neutral, allychat"),
@@ -80,10 +89,16 @@ public final class ConfigDialog {
 		CATEGORIES.put("Design", List.of(
 				toggle("display.chat.enabled", "Chat tag", "Team tag in front of chat messages"),
 				cycle("display.chat.show", "Chat shows", "name", "tag"),
-				toggle("display.tab.enabled", "Tag before name", "Team tag in front of or behind the player name"),
-				cycle("display.tab.show", "Name tag shows", "name", "tag"),
-				cycle("display.tab.position", "Tag position", "prefix", "suffix"),
+				toggle("display.tab.enabled", "Tablist tag", "Team tag in the tab list"),
+				toggle("display.tab.group", "Tablist grouping", "Group the tab list by team (needs Reload)"),
+				cycle("display.tab.show", "Tablist shows", "name", "tag"),
+				cycle("display.tab.position", "Tablist tag position", "prefix", "suffix"),
+				text("display.tab.colors", "Tablist tag colours: #hex, #hex:#hex:#hex or team"),
+				picker("display.tab.colors", "Pick tablist tag colour"),
+				text("belowname.color", "Below name tag colour: #hex or team"),
+				picker("belowname.color", "Pick below name tag colour"),
 				toggle("display.smallCaps", "Small caps", "Tag in small capitals"),
+				toggle("belowname.boldTag", "Bold tag below name", "Make the team tag under the player name bold"),
 				toggle("display.colorTeamName", "Team colours", "Colour the team name with the team colour"),
 				toggle("staff.chat", "Staff chat colour", "Staff colour in chat")));
 		CATEGORIES.put("Combat", List.of(
@@ -149,6 +164,7 @@ public final class ConfigDialog {
 				fields.add(slider("levels." + id + ".price", l + " score needed", 0, 10000, 50));
 				fields.add(slider("levels." + id + ".maxMembers", l + " members", 1, 100, 1));
 				fields.add(slider("levels." + id + ".maxWarps", l + " warps", 0, 20, 1));
+				fields.add(slider("levels." + id + ".maxHomes", l + " homes (-1 = no limit)", -1, 20, 1));
 				fields.add(slider("levels." + id + ".maxAdmins", l + " admins", -1, 50, 1));
 				fields.add(slider("levels." + id + ".maxOwners", l + " owners", 1, 10, 1));
 			}
@@ -164,7 +180,12 @@ public final class ConfigDialog {
 	private static void applySliders(List<Field> fields, DialogResponseView v) {
 		FileConfiguration c = Main.plugin.getConfig();
 		for (Field f : fields) {
-			if (!f.toggle()) {
+			if (f.text()) {
+				String t = v.getText(key(f.path()));
+				if (t != null) {
+					c.set(f.path(), t.trim());
+				}
+			} else if (!f.toggle()) {
 				Float n = v.getFloat(key(f.path()));
 				if (n != null) {
 					c.set(f.path(), Math.round(n));
@@ -175,6 +196,8 @@ public final class ConfigDialog {
 
 	private static void saveAndRefresh() {
 		Main.plugin.saveConfig();
+		// team limits (members, warps, homes ...) are read from the levels, so they change straight away
+		teams.team.level.LevelManager.reload();
 		if (Main.plugin.getTeamCommand() != null) {
 			Main.plugin.getTeamCommand().refreshLive();
 		}
@@ -210,6 +233,15 @@ public final class ConfigDialog {
 							saveAndRefresh();
 							category(p, name, fields);
 						}));
+			} else if (f.picker()) {
+				buttons.add(Ui.button(Ui.plain(f.label()), Ui.label() + f.path() + "  -  click to pick a colour", Ui.BUTTON,
+						(p, v) -> {
+							applySliders(fields, v);
+							TagColorDialog.open(p, f.path());
+						}));
+			} else if (f.text()) {
+				inputs.add(DialogInput.text(key(f.path()), Ui.c(Ui.text() + f.label()))
+						.initial(cfg.getString(f.path(), "")).maxLength(100).width(Ui.WIDE).build());
 			} else {
 				float value = Math.max(f.min(), Math.min(f.max(), (float) cfg.getDouble(f.path())));
 				inputs.add(DialogInput.numberRange(key(f.path()), Ui.c(Ui.text() + f.label()), f.min(), f.max())
@@ -226,7 +258,7 @@ public final class ConfigDialog {
 			}));
 		}
 		buttons.add(Ui.button(Ui.back("Back"), null, Ui.BUTTON, (p, v) -> open(p)));
-		String sub = inputs.isEmpty() ? "Click a setting to switch it" : "Move the sliders, then press Save";
+		String sub = inputs.isEmpty() ? "Click a setting to switch it" : "Change the values, then press Save";
 		List<DialogBody> body = List.of(DialogBody.plainMessage(Ui.header(null, Ui.text() + name, sub), 300));
 		Dialog dialog = Dialog.create(b -> b.empty()
 				.base(DialogBase.builder(Ui.title(name)).body(body).inputs(inputs).build())

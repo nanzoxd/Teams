@@ -27,6 +27,10 @@ public class TeamsDatabase extends Database {
 				"TeamID VARCHAR(50) NOT NULL, warpInfo VARCHAR(200) NOT NULL, PRIMARY KEY(TeamID, warpInfo), FOREIGN KEY (TeamID) REFERENCES "
 						+ TableName.TEAM + "(teamID) ON DELETE CASCADE");
 
+		createTableIfNotExists(TableName.HOMES,
+				"TeamID VARCHAR(50) NOT NULL, homeInfo VARCHAR(200) NOT NULL, PRIMARY KEY(TeamID, homeInfo), FOREIGN KEY (TeamID) REFERENCES "
+						+ TableName.TEAM + "(teamID) ON DELETE CASCADE");
+
 		createTableIfNotExists(TableName.BANS,
 				"PlayerUUID VARCHAR(50) NOT NULL, TeamID VARCHAR(50) NOT NULL, PRIMARY KEY(PlayerUUID, TeamID), FOREIGN KEY (teamID) REFERENCES "
 						+ TableName.TEAM + "(teamID) ON DELETE CASCADE");

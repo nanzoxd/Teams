@@ -14,15 +14,18 @@ display:
     enabled: true        # show the team in front of chat messages      [true / false]
     show: tag            # what to show                                 [name / tag]
   tab:
-    enabled: false       # team tag in front of the name: [Niga] mrnanzo   [true / false]
+    enabled: true        # team tag in the tab list: [Niga] mrnanzo     [true / false]
     show: tag            # what to show                                 [name / tag]
-    position: prefix     # in front of or behind the player name        [prefix / suffix]
+    position: suffix     # in front of or behind the player name: mrnanzo [Niga]   [prefix / suffix]
+    # Colour of the tag in the tab list, the same for every team. Any colour you like:
+    #   '#FFAA00'                 one colour
+    #   '#ACACAC:#E7E7E7:#ACACAC' several colours = gradient (dark - light - dark by default)
+    #   team                      every team uses its own tag colour
+    colors: '#ACACAC:#E7E7E7:#ACACAC'
+    group: true          # tab list grouped by team, owner first        [true / false]
+    format: '<white>[</white>{tag}<white>]</white>'   # {tag} is the team tag in the tag colour
   # Team name / tag shown with the player name in small capitals: ɴɪɢᴀ
   smallCaps: true
-  # Team owners get this in front of their tag, in chat and with the name: [👑ɴɪɢᴀ]. Empty = off.
-  ownerCrown: '👑'
-  # Colour of the crown. The team name keeps the team colour. Only one player per team gets it (the creator, or the owner it was handed to).
-  crownColor: '#FFFF5C'
   # Colour the team name with the team colour wherever it is shown.     [true / false]
   colorTeamName: true
 
@@ -33,8 +36,11 @@ display:
 belowname:
   builtin: true        # true = Teams makes the line. false = off (the tag in front of the name is used instead, see display.tab)
   showNoTeam: true     # players without a team show the noTeam text
-  noTeam: '<white>[</white><gray>NoTeam</gray><white>]</white>'
+  noTeam: '<white>[</white><gradient:#ACACAC:#E7E7E7:#ACACAC>NoTeam</gradient><white>]</white>'
   format: '<white>[</white>{tag}<white>]</white>'     # {tag} is the team tag in the team colour
+  # Colour of the tag under the name, the same for every team: '#FFAA00', or team = each team uses its own tag colour
+  color: team
+  boldTag: false       # true = the team tag under the name is bold (the brackets and extras stay normal)
   separator: ' <gray>⬝</gray> '
   # Extras after the tag, all off by default (MiniMessage)
   # Text shadow colours (<shadow:...>) need Minecraft 1.21.4 or newer.
@@ -66,14 +72,15 @@ teams:
   maxAdmins: 5           # admins in one team   [-1 = no limit]
   maxOwners: 2           # owners in one team
   maxWarps: 2            # warps per team
+  maxHomes: 1            # homes per team: /team sethome [name], /team home [name]   [-1 = no limit]
 
   nameMin: 2             # shortest team name
   nameMax: 5             # longest team name
-  tagMax: 4              # longest tag
+  tagMin: 4              # shortest tag (tags are always needed, 4 is the lowest allowed)
+  tagMax: 8              # longest tag (never below tagMin)
   titleMax: 10           # longest player title
 
   singleOwner: false     # only one owner per team                      [true / false]
-  enforceTag: false      # a tag is needed to make a team               [true / false]
   allowPassword: true    # teams can use passwords on warps             [true / false]
   inviteSeconds: 120     # how long an invite lasts
   # Shown in /team rank for level 1
@@ -239,6 +246,7 @@ levels:
     price: 100           # score needed
     maxMembers: 20       # members in one team
     maxWarps: 2
+    maxHomes: 2          # homes per team, falls back to teams.maxHomes when left out
     maxAdmins: 5
     maxOwners: 1
     rankLore:
@@ -324,3 +332,9 @@ database:                    # only used for SQL
 
 rebuildLookups: false
 invalidateCacheSeconds: 60
+
+# ════════════════════════════════════════════════
+#  PLACEHOLDERS    %teams_*% for PlaceholderAPI (see CUSTOM-CHANGES.md)
+# ════════════════════════════════════════════════
+placeholders:
+  noTeam: '-'      # shown when a player has no team / a value is empty

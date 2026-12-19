@@ -18,7 +18,7 @@ import teams.settings.PlayerSettings;
 /** /team settings: the settings a player changes for themselves. Opens a dialog, or works with words when dialogs are off. */
 public class SettingsCommand extends SubCommand {
 
-	private static final List<String> NAMES = List.of("notices", "crown", "chat");
+	private static final List<String> NAMES = List.of("notices", "chat");
 
 	@Override
 	public CommandResponse onCommand(CommandSender sender, String label, String[] args) {
@@ -33,12 +33,6 @@ public class SettingsCommand extends SubCommand {
 		if (args.length > 0) {
 			switch (args[0].toLowerCase()) {
 				case "notices" -> PlayerSettings.set(id, "muteNotices", !PlayerSettings.get(id, "muteNotices", false));
-				case "crown" -> {
-					PlayerSettings.set(id, "crown", !PlayerSettings.get(id, "crown", true));
-					if (Main.plugin.teamManagement != null) {
-						Main.plugin.teamManagement.displayBelowName(player);
-					}
-				}
 				case "chat" -> {
 					String now = PlayerSettings.getString(id, "chatMode", "public");
 					String next = now.equals("public") ? "team" : now.equals("team") ? "ally" : "public";
@@ -51,9 +45,8 @@ public class SettingsCommand extends SubCommand {
 		}
 
 		MessageManager.sendFullMessage(player, Theme.light() + "Team notices " + onOff(!PlayerSettings.get(id, "muteNotices", false))
-				+ Theme.light() + ", owner crown " + onOff(PlayerSettings.get(id, "crown", true))
 				+ Theme.light() + ", chat on login " + Theme.main() + PlayerSettings.getString(id, "chatMode", "public")
-				+ Theme.soft() + "  (/team settings <notices|crown|chat>)", false);
+				+ Theme.soft() + "  (/team settings <notices|chat>)", false);
 		return new CommandResponse(true);
 	}
 
@@ -73,12 +66,12 @@ public class SettingsCommand extends SubCommand {
 
 	@Override
 	public String getHelp() {
-		return "Your own settings: team notices, chat, crown";
+		return "Your own settings: team notices and chat on login";
 	}
 
 	@Override
 	public String getArguments() {
-		return "[notices|crown|chat]";
+		return "[notices|chat]";
 	}
 
 	@Override

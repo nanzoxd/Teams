@@ -119,10 +119,14 @@ public final class BelowNameDisplay implements Listener {
 			if (!c.getBoolean("belowname.showNoTeam", true)) {
 				return null;
 			}
-			line = c.getString("belowname.noTeam", "<white>[</white><gray>NoTeam</gray><white>]</white>");
+			line = c.getString("belowname.noTeam", "<white>[</white><gradient:#ACACAC:#E7E7E7:#ACACAC>NoTeam</gradient><white>]</white>");
 		} else {
-			boolean owner = team.hasCrown(team.getTeamPlayer(player));
-			String tag = team.getColor().toAmpersandHex() + team.getHeadTag(owner);
+			// belowname.color: one colour for every team, "team" = each team's own tag colour
+			String fixed = Team.fixedColors(c.getString("belowname.color", "team"));
+			String tag = fixed != null ? team.getStyledHeadTag(fixed) : team.getTagAmpersandHex() + team.getHeadTag();
+			if (c.getBoolean("belowname.boldTag", false)) {
+				tag = "<bold>" + tag + "</bold>";
+			}
 			line = c.getString("belowname.format", "<white>[</white>{tag}<white>]</white>").replace("{tag}", tag);
 		}
 		String separator = c.getString("belowname.separator", " <gray>⬝</gray> ");

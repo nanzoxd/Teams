@@ -153,6 +153,15 @@ public abstract class TeamStorage {
 
 	public abstract void setWarps(List<String> warps);
 
+	/** The extra named homes of the team (the first home is stored as StoredTeamValue.HOME) */
+	public abstract List<String> getHomes();
+
+	public abstract void setHomes(List<String> homes);
+
+	public abstract void addHome(Warp component);
+
+	public abstract void removeHome(Warp component);
+
 	public abstract void addBan(UUID component);
 
 	public abstract void removeBan(UUID component);

@@ -238,6 +238,30 @@ public class SQLTeamStorage extends TeamStorage {
 	}
 
 	@Override
+	public List<String> getHomes() {
+
+		List<String> toReturn = new ArrayList<>();
+
+		try (PreparedStatement ps = storageManager.getDatabase()
+				.selectWhere("*", TableName.HOMES, getCondition(), getTeamId())) {
+
+			ResultSet result = ps.executeQuery();
+			if (!result.first()) {
+				return toReturn;
+			}
+			do {
+
+				toReturn.add(result.getString("homeInfo"));
+
+			} while (result.next());
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+
+		return toReturn;
+	}
+
+	@Override
 	public void addBan(UUID component) {
 		invalidateCache();
 		storageManager.getDatabase().insertRecord(TableName.BANS, "playerUUID, teamID",
@@ -286,6 +310,20 @@ public class SQLTeamStorage extends TeamStorage {
 		invalidateCache();
 		storageManager.getDatabase().insertRecord(TableName.WARPS, "teamID, warpInfo",
 				getTeamId(), component.toString());
+	}
+
+	@Override
+	public void addHome(Warp component) {
+		invalidateCache();
+		storageManager.getDatabase().insertRecord(TableName.HOMES, "teamID, homeInfo",
+				getTeamId(), component.toString());
+	}
+
+	@Override
+	public void removeHome(Warp component) {
+		invalidateCache();
+		storageManager.getDatabase().deleteRecord(TableName.HOMES,
+				getCondition() + " AND homeInfo = ?", getTeamId(), component.toString());
 	}
 
 	@Override
@@ -354,6 +392,11 @@ public class SQLTeamStorage extends TeamStorage {
 
 	@Override
 	public void setWarps(List<String> warps) {
+		// not needed
+	}
+
+	@Override
+	public void setHomes(List<String> homes) {
 		// not needed
 	}
 

@@ -242,6 +242,10 @@ public class Team {
 	@Getter
 	private final WarpSetComponent warps = new WarpSetComponent();
 
+	/** extra named homes, the first home (/team sethome without a name) is teamHome */
+	@Getter
+	private final HomeSetComponent homes = new HomeSetComponent();
+
 	private org.bukkit.scoreboard.Team team;
 	private org.bukkit.scoreboard.Team ownerTeam;
 
@@ -294,6 +298,7 @@ public class Team {
 		}
 		allyRequests.load(storage);
 		warps.load(storage);
+		homes.load(storage);
 
 		level = storage.getInt(StoredTeamValue.LEVEL);
 		if (level < 1) {
@@ -424,6 +429,40 @@ public class Team {
 		}
 	}
 
+	private static final String TAG_COLOR_META = "tagcolor";
+
+	/**
+	 * @return the colour of the tag as #RRGGBB: the one an admin set, otherwise the team colour
+	 */
+	public @NotNull String getTagColorHex() {
+		Optional<String> custom = getMeta().get().get(TAG_COLOR_META);
+		if (custom.isPresent() && custom.get().matches("#[0-9A-Fa-f]{6}")) {
+			return custom.get();
+		}
+		return color.getHexWithHash();
+	}
+
+	/**
+	 * @return the tag colour in the &amp;#RRGGBB format
+	 */
+	public @NotNull String getTagAmpersandHex() {
+		return "&" + getTagColorHex();
+	}
+
+	/**
+	 * Used by admins to give the tag its own colour
+	 *
+	 * @param hex the colour as #RRGGBB, null to go back to the team colour
+	 */
+	public void setTagColor(@Nullable String hex) {
+		if (hex == null) {
+			removeAndSaveMeta(TAG_COLOR_META);
+		} else {
+			setAndSaveMeta(TAG_COLOR_META, hex.toUpperCase());
+		}
+		registerTeamName();
+	}
+
 	public @NotNull String getOpenColor() {
 		return color.toAdventureOpen();
 	}
@@ -486,7 +525,7 @@ public class Team {
 			return getAdventureDisplayName(checkConfig);
 		}
 		boolean doColor = !checkConfig || Main.plugin.getConfig().getBoolean("display.colorTeamName", true);
-		return (doColor ? getOpenColor() : "")
+		return (doColor ? "<color:" + getTagColorHex() + ">" : "")
 				+ tag
 				+ (doColor ? getCloseColor() : "");
 	}
@@ -1051,8 +1090,8 @@ public class Team {
 	}
 
 	/**
-	 * Same as {@link #getScoreboardTeam(Scoreboard)}, but for the owners of the team: their tag has the crown in it
-	 * (display.ownerCrown in config.yml). Players can only be in one scoreboard team, so owners get their own.
+	 * Same as {@link #getScoreboardTeam(Scoreboard)}, but for the owner of the team: it sorts before the members in the
+	 * tab list. Players can only be in one scoreboard team, so the owner gets their own.
 	 */
 	public org.bukkit.scoreboard.Team getOwnerScoreboardTeam(Scoreboard board) {
 		if (ownerTeam == null) {
@@ -1062,38 +1101,54 @@ public class Team {
 	}
 
 	/**
-	 * @return the crown shown in front of the tag of team owners, empty if turned off
-	 */
-	public static String getOwnerCrown() {
-		String crown = Main.plugin.getConfig().getString("display.ownerCrown", "\uD83D\uDF32");
-		return crown == null ? "" : crown;
-	}
-
-	/**
-	 * @param owner if the tag is for an owner of the team (gets the crown)
 	 * @return the team tag (or the name) as shown with the player name, in small capitals and without a colour
 	 */
-	public String getHeadTag(boolean owner) {
+	public String getHeadTag() {
 		String raw = getOriginalTag().isEmpty() ? getName() : getOriginalTag();
-		String crown = owner && !getOwnerCrown().isEmpty()
-				? getCrownColor() + getOwnerCrown() + color.toAmpersandHex() : "";
-		return crown + teams.util.SmallCaps.apply(raw);
+		return teams.util.SmallCaps.apply(raw);
 	}
 
 	/**
-	 * @return the colour of the crown as &amp;#RRGGBB (display.crownColor, yellow by default)
+	 * @param colors one colour or several (see {@link #fixedColors(String)}), the same for every team
+	 * @return the tag in small capitals, drawn in that colour
 	 */
-	public static String getCrownColor() {
-		String hex = Main.plugin.getConfig().getString("display.crownColor", "#FFFF5C");
-		return "&" + (hex.startsWith("#") ? hex : "#" + hex);
+	public String getStyledHeadTag(String colors) {
+		return paint(colors, getHeadTag());
 	}
 
 	/**
-	 * Only one player per team wears the crown: the owner who made the team, or the one it was handed over to.
+	 * @param raw colours typed by an admin: one #RRGGBB, or several separated by : or , for a gradient
+	 * @return the valid colours joined by ":", or null for "team" / empty / nothing valid (= use the team colour)
 	 */
-	public boolean hasCrown(@Nullable TeamPlayer teamPlayer) {
-		if (teamPlayer == null || teamPlayer.getRank() != PlayerRank.OWNER
-				|| !teams.settings.PlayerSettings.get(teamPlayer.getPlayer().getUniqueId(), "crown", true)) {
+	public static String fixedColors(String raw) {
+		if (raw == null || raw.isBlank() || raw.trim().equalsIgnoreCase("team")) {
+			return null;
+		}
+		List<String> ok = new ArrayList<>();
+		for (String part : raw.trim().split("[:,\\s]+")) {
+			String p = part.startsWith("#") ? part : "#" + part;
+			if (p.matches("#[0-9A-Fa-f]{6}")) {
+				ok.add(p.toUpperCase());
+			}
+		}
+		return ok.isEmpty() ? null : String.join(":", ok);
+	}
+
+	/**
+	 * @param colors result of {@link #fixedColors(String)}: one colour or several for a gradient
+	 * @return the text in that colour or gradient (MiniMessage)
+	 */
+	public static String paint(String colors, String text) {
+		return colors.contains(":")
+				? "<gradient:" + colors + ">" + text + "</gradient>"
+				: "<color:" + colors + ">" + text + "</color>";
+	}
+
+	/**
+	 * Only one player per team sorts first in the tab list: the owner who made the team, or the one it was handed over to.
+	 */
+	public boolean isLeadOwner(@Nullable TeamPlayer teamPlayer) {
+		if (teamPlayer == null || teamPlayer.getRank() != PlayerRank.OWNER) {
 			return false;
 		}
 		List<TeamPlayer> owners = getRank(PlayerRank.OWNER);
@@ -1103,10 +1158,7 @@ public class Team {
 	private org.bukkit.scoreboard.Team createBoardTeam(Scoreboard board, boolean owner) {
 		// display.tab.show decides if the tab list shows the team name or the team tag
 		boolean showName = "name".equalsIgnoreCase(Main.plugin.getConfig().getString("display.tab.show", "tag"));
-		String shown = showName ? teams.util.SmallCaps.apply(getName()) : getHeadTag(owner);
-		if (showName && owner && !getOwnerCrown().isEmpty()) {
-			shown = getCrownColor() + getOwnerCrown() + color.toAmpersandHex() + shown;
-		}
+		String shown = showName ? teams.util.SmallCaps.apply(getName()) : getHeadTag();
 		String name = color.toLegacy() + LegacyTextUtils.parseAllAdventure(
 				MessageManager.getMessage("nametag.syntax", shown));
 
@@ -1116,7 +1168,8 @@ public class Team {
 			try {
 				String attemptStr = ((attempt > 0) ? attempt + "" : "");
 				String teamName = getName();
-				String ownerMark = owner ? "~" : "";
+				// the tab list sorts by scoreboard team name: "ab" (owner) < "ab!" (members) < "abc" (next team)
+				String ownerMark = owner ? "" : "!";
 
 				while (teamName.length() + attemptStr.length() + ownerMark.length() > 16) {
 					teamName = teamName.substring(0, teamName.length() - 1);
@@ -1542,6 +1595,61 @@ public class Team {
 	public void delWarp(String name) {
 		warps.remove(this, getWarp(name));
 		saveWarps();
+	}
+
+	/**
+	 * @param name the name of an extra home (not the first home)
+	 * @return the home with that name, or null
+	 */
+	public Warp getHome(String name) {
+		return homes.get(name);
+	}
+
+	public void addHome(Warp home) {
+		homes.add(this, home);
+		homes.save(storage);
+	}
+
+	public void delHome(String name) {
+		Warp home = getHome(name);
+		if (home != null) {
+			homes.remove(this, home);
+			homes.save(storage);
+		}
+	}
+
+	/**
+	 * @return how many homes the team has set: the first home plus the named ones
+	 */
+	public int getHomeCount() {
+		return (teamHome == null ? 0 : 1) + homes.get().size();
+	}
+
+	/**
+	 * @return the names of all homes of the team, "home" is the first home
+	 */
+	public List<String> getHomeNames() {
+		List<String> names = new ArrayList<>();
+		if (teamHome != null) {
+			names.add("home");
+		}
+		for (Warp home : homes.getClone()) {
+			names.add(home.getName());
+		}
+		java.util.Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
+		return names;
+	}
+
+	/**
+	 * @return true when no more homes can be set (teams.maxHomes / levels.lX.maxHomes, -1 = no limit)
+	 */
+	public boolean isHomeLimitReached() {
+		int max = getMaxHomes();
+		return max != -1 && getHomeCount() >= max;
+	}
+
+	public int getMaxHomes() {
+		return getLevelObject().getMaxHomes();
 	}
 
 	/**

@@ -124,18 +124,15 @@ public class ChatManagement implements Listener {
 		}
 
 		public String getUpdatedFormat(Player p, String format, Team team) {
-			TeamPlayer teamPlayer = team.getTeamPlayer(p);
-			String crown = team.hasCrown(teamPlayer) && !Team.getOwnerCrown().isEmpty()
-					? Team.getCrownColor() + Team.getOwnerCrown() + team.getColor().toAmpersandHex() : "";
 			// The colour is written as &#RRGGBB like every other message (mixing section signs with MiniMessage tags
 			// made the tag come out in the wrong colour), the brackets come from prefixSyntax (white)
 			String color = team.getColor().toAmpersandHex();
 			switch (this) {
 				case NAME:
-					return MessageManager.getMessage(p, "prefixSyntax", color + crown + team.getName(), format);
+					return MessageManager.getMessage(p, "prefixSyntax", color + team.getName(), format);
 				case TAG:
 					String tag = team.getOriginalTag().isEmpty() ? team.getName() : team.getOriginalTag();
-					return MessageManager.getMessage(p, "prefixSyntax", color + crown + tag, format);
+					return MessageManager.getMessage(p, "prefixSyntax", team.getTagAmpersandHex() + tag, format);
 				default:
 					return format;
 			}

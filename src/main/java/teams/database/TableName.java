@@ -3,7 +3,7 @@ package teams.database;
 import teams.Main;
 
 public enum TableName {
-	TEAM("Team"), PLAYERS("Players"), ALLYREQUESTS("AllyRequests"), WARPS("warps"),
+	TEAM("Team"), PLAYERS("Players"), ALLYREQUESTS("AllyRequests"), WARPS("warps"), HOMES("homes"),
 	BANS("Bans"), ALLIES("Allies"), TEAM_META("TeamMeta");
 
 	private final String tableName;
