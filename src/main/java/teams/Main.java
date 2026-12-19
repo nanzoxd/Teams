@@ -27,7 +27,6 @@ import teams.events.*;
 import teams.display.BelowNameDisplay;
 import teams.display.TabListDisplay;
 import teams.integrations.CelestCombatHook;
-import teams.integrations.PlaceholderHook;
 import teams.events.MCTeamManagement.BelowNameType;
 import teams.gui.GuiManager;
 import teams.message.BukkitAudiences;
@@ -121,7 +120,6 @@ public class Main extends JavaPlugin {
 			teamManagement = null;
 		}
 
-		PlaceholderHook.unregister();
 		HandlerList.unregisterAll(this);
 		Bukkit.getServer().getMessenger().unregisterIncomingPluginChannel(this);
 
@@ -293,7 +291,6 @@ public class Main extends JavaPlugin {
 		pm.registerEvents(new InventoryManagement(), this);
 		pm.registerEvents(new RankupEvents(), this);
 		CelestCombatHook.register();
-		PlaceholderHook.register();
 	}
 
 	// ───────────── storage ─────────────
