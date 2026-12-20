@@ -120,13 +120,14 @@ public class MainMenu extends Menu {
 
 		// ---- row 2
 		set(28, new ItemBuilder(Material.RED_BED).name(Theme.info() + "Team home")
-						.click("Left click", "Teleport home")
-						.click("Right click", "Set the home here (admins)").build(),
+						.lore(Theme.light() + team.getHomeCount() + "/" + (team.getMaxHomes() == -1 ? "\u221E" : String.valueOf(team.getMaxHomes())) + " homes")
+						.click("Left click", "Open the homes")
+						.click("Right click", "Set the main home here (admins)").build(),
 				e -> {
 					if (e.getClick() == ClickType.RIGHT) {
 						runAndClose("team sethome");
 					} else {
-						runAndClose("team home");
+						new HomesMenu(player, team).open();
 					}
 				});
 

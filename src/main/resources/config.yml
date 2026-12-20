@@ -34,6 +34,7 @@ display:
 #            [Niga]  or  [NoTeam]
 # While it is on, the name above the head stays alone and the tag is on this line.
 belowname:
+  show: tag            # what to show under the name                  [name / tag]
   builtin: true        # true = Teams makes the line. false = off (the tag in front of the name is used instead, see display.tab)
   showNoTeam: true     # players without a team show the noTeam text
   noTeam: '<white>[</white><gradient:#ACACAC:#E7E7E7:#ACACAC>NoTeam</gradient><white>]</white>'
@@ -72,10 +73,11 @@ teams:
   maxAdmins: 5           # admins in one team   [-1 = no limit]
   maxOwners: 2           # owners in one team
   maxWarps: 2            # warps per team
-  maxHomes: 1            # homes per team: /team sethome [name], /team home [name]   [-1 = no limit]
+  maxHomes: 3            # homes per team, like warps: /team sethome <name>, /team home <name>, /team homes   [-1 = no limit]
 
   nameMin: 2             # shortest team name
   nameMax: 5             # longest team name
+  enforceTag: false      # true = /team create needs a tag: /team create <name> <tag>   [true / false]
   tagMin: 4              # shortest tag (tags are always needed, 4 is the lowest allowed)
   tagMax: 8              # longest tag (never below tagMin)
   titleMax: 10           # longest player title
@@ -106,7 +108,7 @@ allies:
 features:                  # turn a whole group of /team commands on or off (needs a reload)
   allies: true             # ally, neutral, allychat
   warps: true              # warp, warps, setwarp, delwarp
-  homes: true              # home, sethome, delhome
+  homes: true              # home, sethome, delhome, homes
   chests: true             # echest
 gui:
   enabled: true          # false = /team shows the help list instead    [true / false]
@@ -246,7 +248,7 @@ levels:
     price: 100           # score needed
     maxMembers: 20       # members in one team
     maxWarps: 2
-    maxHomes: 2          # homes per team, falls back to teams.maxHomes when left out
+    maxHomes: 5          # homes per team, falls back to teams.maxHomes when left out
     maxAdmins: 5
     maxOwners: 1
     rankLore:
@@ -336,5 +338,13 @@ invalidateCacheSeconds: 60
 # ════════════════════════════════════════════════
 #  PLACEHOLDERS    %teams_*% for PlaceholderAPI (see CUSTOM-CHANGES.md)
 # ════════════════════════════════════════════════
+# Needs PlaceholderAPI. Use them as %teams_<name>%:
+#   team:    name, name_smallcaps, tag (tag, or the name if no tag), tag_raw, tag_smallcaps, has_tag, description, id, open
+#   colours: color, colorhex, colorname, color_ampersand, tag_color, tag_color_ampersand
+#   display: display_chat, display_tab, display_belowname, belowname   (follow the "show: name / tag" settings)
+#   numbers: members, online_members, max_members, score, position, allies, homes, warps, kills, deaths, kdr, playtime
+#   player:  has_team, rank, title, is_owner, is_admin
 placeholders:
   noTeam: '-'      # shown when a player has no team / a value is empty
+  yes: 'yes'       # text for true  (has_team, open, is_owner ...)
+  no: 'no'         # text for false

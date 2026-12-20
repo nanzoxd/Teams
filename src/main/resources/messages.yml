@@ -205,6 +205,8 @@ warp.nowarp: '&#FFD7CAThat warp does not exist'
 warp.invalidPassword: '&#FFD7CAInvalid password for that warp'
 warp.success: '&#FFDC73You have been teleported'
 warps.syntax: '&#FFF1E0Warps: &#FFDC73{0}'
+homes.syntax: '&#FFF1E0Homes ({1}): &#FFDC73{0}'
+homes.none: '&#FFD7CAYour team has no homes set'
 warps.none: '&#FFD7CAYour team has no warps set'
 warp.world: '&#FFD7CAThe location of that warp could not be found'
 delwarp.success: '&#FFD7CAThat warp has been deleted'
@@ -366,6 +368,7 @@ helpArg.title: '[player/me] [title]'
 helpArg.ban: <player>
 helpArg.promote: <player>
 helpArg.warps: ''
+helpArg.homes: ''
 helpArg.top: ''
 helpArg.ally: <team>
 helpArg.rankup: ''
@@ -424,6 +427,7 @@ command.warp: warp
 command.setwarp: setwarp
 command.delwarp: delwarp
 command.warps: warps
+command.homes: homes
 command.echest: echest
 command.rankup: rankup
 command.tag: tag

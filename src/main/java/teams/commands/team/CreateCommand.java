@@ -20,11 +20,14 @@ import java.util.List;
  */
 public class CreateCommand extends NoTeamSubCommand {
 	private final ParentCommand parentCommand;
-	private final boolean enforceTag;
 
 	public CreateCommand(ParentCommand parentCommand) {
 		this.parentCommand = parentCommand;
-		enforceTag = Main.plugin.getConfig().getBoolean("teams.enforceTag");
+	}
+
+	/** teams.enforceTag: true = /team create needs a tag. Read every time, so /teamconfig changes work at once. */
+	private static boolean isTagRequired() {
+		return Main.plugin.getConfig().getBoolean("teams.enforceTag", false);
 	}
 
 	@Override
@@ -34,7 +37,7 @@ public class CreateCommand extends NoTeamSubCommand {
 			return response;
 		}
 
-		if (args.length <= 1 && enforceTag) {
+		if (args.length <= 1 && isTagRequired()) {
 			return new CommandResponse(new HelpMessage(this, label, parentCommand));
 		}
 
@@ -86,7 +89,7 @@ public class CreateCommand extends NoTeamSubCommand {
 
 	@Override
 	public String getArguments() {
-		if (enforceTag) {
+		if (isTagRequired()) {
 			return "<name> <tag>";
 		}
 		return "<name> [tag]";

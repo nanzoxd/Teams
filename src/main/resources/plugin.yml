@@ -8,6 +8,7 @@ api-version: 1.21
 
 softdepend:
   - CelestCombat-Pro
+  - PlaceholderAPI
 
 permissions:
   teams.standard:
@@ -157,6 +158,9 @@ permissions:
   teams.warp:
     default: true
     description: gives access to the command /team warp
+  teams.homes:
+    default: true
+    description: gives access to the command /team homes
   teams.warps:
     default: true
     description: gives access to the command /team warps

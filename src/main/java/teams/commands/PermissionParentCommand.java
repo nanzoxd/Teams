@@ -38,7 +38,7 @@ public class PermissionParentCommand extends ParentCommand {
 			java.util.Map.entry("warp", "warps"), java.util.Map.entry("setwarp", "warps"),
 			java.util.Map.entry("delwarp", "warps"), java.util.Map.entry("warps", "warps"),
 			java.util.Map.entry("home", "homes"), java.util.Map.entry("sethome", "homes"),
-			java.util.Map.entry("delhome", "homes"),
+			java.util.Map.entry("delhome", "homes"), java.util.Map.entry("homes", "homes"),
 			java.util.Map.entry("echest", "chests"));
 
 	/** Every command that was added, also the switched off ones, so they can be turned on again without a restart */

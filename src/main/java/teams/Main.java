@@ -27,6 +27,7 @@ import teams.events.*;
 import teams.display.BelowNameDisplay;
 import teams.display.TabListDisplay;
 import teams.integrations.CelestCombatHook;
+import teams.integrations.TeamsExpansion;
 import teams.events.MCTeamManagement.BelowNameType;
 import teams.gui.GuiManager;
 import teams.message.BukkitAudiences;
@@ -54,6 +55,7 @@ public class Main extends JavaPlugin {
 	public MCTeamManagement teamManagement;
 	private BelowNameDisplay belowName;
 	private TabListDisplay tabList;
+	private TeamsExpansion placeholders;
 	public ChatManagement chatManagement;
 
 	@Getter private PermissionParentCommand teamCommand;
@@ -98,6 +100,21 @@ public class Main extends JavaPlugin {
 
 		setupCommands();
 		setupListeners();
+		setupPlaceholders();
+	}
+
+	/** %teams_name%, %teams_tag% ... when PlaceholderAPI is installed */
+	private void setupPlaceholders() {
+		if (placeholders != null) {
+			placeholders.unregister();
+			placeholders = null;
+		}
+		try {
+			placeholders = TeamsExpansion.register(this);
+		} catch (NoClassDefFoundError e) {
+			// PlaceholderAPI is not installed
+			placeholders = null;
+		}
 	}
 
 	@Override
@@ -107,6 +124,10 @@ public class Main extends JavaPlugin {
 			viewer.getValue().saveEchest();
 		}
 
+		if (placeholders != null) {
+			placeholders.unregister();
+			placeholders = null;
+		}
 		if (belowName != null) {
 			belowName.disable();
 			belowName = null;
@@ -198,7 +219,7 @@ public class Main extends JavaPlugin {
 				new ChatCommand(teamCommand), new ColorCommand(), new TopCommand(),
 				new RankCommand(), new DelhomeCommand(), new AllyCommand(), new NeutralCommand(),
 				new AllyChatCommand(teamCommand), new ListCommand(), new WarpCommand(), new SetWarpCommand(),
-				new DelwarpCommand(), new WarpsCommand(), new EchestCommand(), new RankupCommand(), new TagCommand(),
+				new DelwarpCommand(), new WarpsCommand(), new HomesCommand(), new EchestCommand(), new RankupCommand(), new TagCommand(),
 				new SettingsCommand());
 
 		if (getConfig().getBoolean("combat.disableCombat")) {

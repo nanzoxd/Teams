@@ -1578,6 +1578,13 @@ public class Team {
 	}
 
 	/**
+	 * @return how many warps this team has set
+	 */
+	public int getWarpCount() {
+		return warps.size();
+	}
+
+	/**
 	 * Used to get a warp with the specified name
 	 *
 	 * @param name the name of the warp

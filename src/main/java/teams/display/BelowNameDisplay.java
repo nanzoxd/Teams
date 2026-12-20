@@ -25,6 +25,7 @@ import net.kyori.adventure.text.Component;
 import teams.Main;
 import teams.Team;
 import teams.text.Formatter;
+import teams.util.SmallCaps;
 
 /**
  * The line under the player name WITHOUT the TAB plugin: [Niga] for team members, [NoTeam] for everyone else.
@@ -122,8 +123,11 @@ public final class BelowNameDisplay implements Listener {
 			line = c.getString("belowname.noTeam", "<white>[</white><gradient:#ACACAC:#E7E7E7:#ACACAC>NoTeam</gradient><white>]</white>");
 		} else {
 			// belowname.color: one colour for every team, "team" = each team's own tag colour
+			// belowname.show: the team "name" or the team "tag" (a team without a tag shows its name)
+			boolean showName = "name".equalsIgnoreCase(c.getString("belowname.show", "tag").trim());
+			String shown = showName ? SmallCaps.apply(team.getName()) : team.getHeadTag();
 			String fixed = Team.fixedColors(c.getString("belowname.color", "team"));
-			String tag = fixed != null ? team.getStyledHeadTag(fixed) : team.getTagAmpersandHex() + team.getHeadTag();
+			String tag = fixed != null ? Team.paint(fixed, shown) : team.getTagAmpersandHex() + shown;
 			if (c.getBoolean("belowname.boldTag", false)) {
 				tag = "<bold>" + tag + "</bold>";
 			}

@@ -71,12 +71,13 @@ public final class ConfigDialog {
 				slider("teams.tagMax", "Longest tag", 4, 32, 1),
 				slider("teams.titleMax", "Longest player title", 1, 32, 1),
 				slider("teams.inviteSeconds", "Invite lasts (seconds)", 10, 600, 10),
+				toggle("teams.enforceTag", "Tag required", "Players must give a tag when they create a team"),
 				toggle("teams.singleOwner", "Single owner", "Only one owner per team"),
 				toggle("teams.allowPassword", "Warp passwords", "Warp passwords")));
 		CATEGORIES.put("Command groups", List.of(
 				toggle("features.allies", "Allies", "Allies: ally, neutral, allychat"),
 				toggle("features.warps", "Warps", "Warps: warp, warps, setwarp, delwarp"),
-				toggle("features.homes", "Homes", "Homes: home, sethome, delhome"),
+				toggle("features.homes", "Homes", "Homes: home, sethome, delhome, homes"),
 				toggle("features.chests", "Chests", "Chests: echest")));
 		CATEGORIES.put("Allies", List.of(
 				toggle("allies.enabled", "Allies on", "Allies"),
@@ -95,6 +96,7 @@ public final class ConfigDialog {
 				cycle("display.tab.position", "Tablist tag position", "prefix", "suffix"),
 				text("display.tab.colors", "Tablist tag colours: #hex, #hex:#hex:#hex or team"),
 				picker("display.tab.colors", "Pick tablist tag colour"),
+				cycle("belowname.show", "Below name shows", "name", "tag"),
 				text("belowname.color", "Below name tag colour: #hex or team"),
 				picker("belowname.color", "Pick below name tag colour"),
 				toggle("display.smallCaps", "Small caps", "Tag in small capitals"),
